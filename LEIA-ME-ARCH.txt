@@ -1,0 +1,67 @@
+VR HANDS v4 — VERSÃO PARA ARCH LINUX
+=====================================
+
+O que é
+-------
+Este é um projeto Android (Kotlin). No Arch Linux você edita e COMPILA o APK.
+Para usar o VR Hands, instale o APK em um celular Android compatível. Ele não é
+um programa Linux nativo.
+
+ARQUIVOS VISÍVEIS
+-----------------
+Os scripts, instruções e código-fonte ficam em pastas/arquivos normais.
+Não é necessário criar nem editar .env ou local.properties ocultos.
+
+REQUISITOS NO ARCH LINUX
+------------------------
+1. JDK 17 ou superior.
+2. Android SDK com:
+   - Android SDK Platform 34
+   - Android SDK Build-Tools 34.0.0
+3. curl ou wget e unzip.
+4. Para instalar pelo USB: android-tools (ADB).
+
+Instalação sugerida:
+  sudo pacman -S jdk17-openjdk curl wget unzip android-tools
+
+Instale o Android Studio pelo método que você já utiliza no Arch (repositório
+/AUR/Flatpak) e, no SDK Manager, instale Android 14 / API 34 e Build-Tools
+34.0.0. O script procura o SDK em ANDROID_HOME, ANDROID_SDK_ROOT,
+~/Android/Sdk, /opt/android-sdk e /usr/lib/android-sdk.
+
+COMPILAR
+--------
+Abra um terminal nesta pasta e execute:
+  chmod +x build-arch.sh install-apk.sh
+  ./build-arch.sh
+
+O script baixa Gradle 8.7 e o modelo hand_landmarker.task para pastas visíveis
+do projeto, depois compila o APK. É necessária conexão com a internet na
+primeira execução.
+
+O APK será criado em:
+  app/build/outputs/apk/debug/app-debug.apk
+
+INSTALAR EM UM ANDROID
+----------------------
+Ative as Opções do desenvolvedor e a Depuração USB no celular, conecte-o ao PC,
+aceite a autorização USB e execute:
+  ./install-apk.sh
+
+Ou copie app/build/outputs/apk/debug/app-debug.apk para o celular e instale.
+
+ALTERAÇÕES/CORREÇÕES
+--------------------
+- Removida a chamada duplicada que desenhava cada WebView duas vezes por quadro.
+- Adicionado build-arch.sh para preparar Gradle, modelo MediaPipe e compilar localmente.
+- Adicionado install-apk.sh para instalar via ADB.
+- Incluídas instruções específicas para Arch Linux.
+- Mantido o modo imersivo do aplicativo, apropriado para visualização VR.
+
+OBSERVAÇÕES
+-----------
+- A primeira compilação precisa de internet para baixar Gradle, dependências e
+  o modelo do MediaPipe.
+- A câmera, o giroscópio e o desempenho dependem do aparelho Android.
+- Alguns sites podem bloquear login, vídeo ou reprodução dentro de WebView.
+- Não é possível validar o funcionamento no aparelho sem executar o APK nele.

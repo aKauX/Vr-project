@@ -4,7 +4,13 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Matrix
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
 import android.os.Build
+import android.view.Surface
+import android.widget.FrameLayout
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.Size
@@ -26,7 +32,7 @@ import com.google.mediapipe.tasks.vision.core.RunningMode
 import com.google.mediapipe.tasks.vision.handlandmarker.HandLandmarker
 import java.util.concurrent.Executors
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var vr: VrView
     private var landmarker: HandLandmarker? = null
     private val exec = Executors.newSingleThreadExecutor()
@@ -46,9 +52,12 @@ class MainActivity : AppCompatActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        val root = FrameLayout(this)
         vr = VrView(this)
+        vr.host = root
         vr.setOnClickListener { vr.toggleMode() }
-        setContentView(vr)
+        root.addView(vr, FrameLayout.LayoutParams(-1, -1))
+        setContentView(root)
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start()
         else permLauncher.launch(Manifest.permission.CAMERA)
     }
@@ -102,6 +111,34 @@ class MainActivity : AppCompatActivity() {
         KeyEvent.KEYCODE_VOLUME_DOWN -> { vr.adjust(-1); true }
         else -> super.onKeyDown(keyCode, event)
     }
+
+    private val rm = FloatArray(9)
+    private val rr = FloatArray(9)
+
+    override fun onResume() {
+        super.onResume()
+        val sm = getSystemService(SENSOR_SERVICE) as SensorManager
+        val sen = sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) ?: sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
+        sen?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(this)
+    }
+
+    override fun onSensorChanged(e: SensorEvent) {
+        SensorManager.getRotationMatrixFromVector(rm, e.values)
+        @Suppress("DEPRECATION") val rot = windowManager.defaultDisplay.rotation
+        when (rot) {
+            Surface.ROTATION_90 -> SensorManager.remapCoordinateSystem(rm, SensorManager.AXIS_Y, SensorManager.AXIS_MINUS_X, rr)
+            Surface.ROTATION_270 -> SensorManager.remapCoordinateSystem(rm, SensorManager.AXIS_MINUS_Y, SensorManager.AXIS_X, rr)
+            else -> System.arraycopy(rm, 0, rr, 0, 9)
+        }
+        vr.setRot(rr)
+    }
+
+    override fun onAccuracyChanged(s: Sensor?, a: Int) {}
 
     override fun onDestroy() {
         super.onDestroy()

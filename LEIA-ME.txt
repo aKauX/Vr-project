@@ -1,9 +1,22 @@
-VR HANDS v3 - mesmos passos de antes (GitHub Actions gera o APK).
-Se o repositorio ja existe: substitua os arquivos (app/...) e faca commit/push; o Actions compila de novo.
+VR HANDS v4
 
 Novidades:
-- Barra de tarefas embaixo: [Apps] [Recentrar] [Fechar todas]
-- Apps abre a janela "Software" com icones de sites (YouTube, Twitch, Steam, Google, Spotify, Netflix, Reddit, Wikipedia)
-- Pince um icone para abrir o site numa janela nova. Pince e arraste dentro da janela = toque/rolagem
-- X vermelho fecha a janela. Barra branca embaixo ou cabecalho = arrastar
-- Janelas ficam fixas no espaco (giroscopio): vire a cabeca e elas saem do campo de visao
+- Dock/barra de tarefas inferior com ícones e rótulos: Software, Recentralizar e Fechar.
+- Launcher Software em grade com YouTube, Twitch, Steam, Google, Spotify, Netflix,
+  Reddit, Wikipedia, Discord, GitHub, ChatGPT e Amazon.
+- Cada aplicativo abre em sua própria janela WebView.
+- Cada janela tem botão X para fechar individualmente.
+- As janelas são ancoradas por orientação no espaço: ao virar a cabeça, elas saem
+  do campo de visão e continuam na posição em que foram deixadas. Ao olhar novamente
+  para aquela direção, reaparecem.
+- Cabeçalho/barra inferior da janela podem ser pinçados e arrastados.
+- O botão Recent. reposiciona as janelas abertas à frente; Fechar encerra todas.
+
+Instalação:
+1. Substitua os arquivos do projeto no repositório.
+2. Faça commit/push ou execute o workflow Build APK no GitHub Actions.
+3. O workflow baixa o modelo MediaPipe e compila o APK debug.
+
+Observação:
+O projeto usa WebView do Android. Alguns sites podem limitar reprodução de vídeo,
+login ou recursos por políticas próprias do site/navegador.
