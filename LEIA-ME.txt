@@ -1,22 +1,9 @@
-COMO GERAR O APK (Arch Linux ou qualquer sistema)
+VR HANDS v3 - mesmos passos de antes (GitHub Actions gera o APK).
+Se o repositorio ja existe: substitua os arquivos (app/...) e faca commit/push; o Actions compila de novo.
 
-OPCAO A - pelo site do GitHub (sem terminal)
-1. Crie um repositorio novo em github.com/new
-2. Clique em "uploading an existing file" e arraste TODO o conteudo desta pasta
-   (app, build.gradle.kts, settings.gradle.kts, gradle.properties, workflow-build.yml, ...)
-   e depois "Commit changes".
-3. Clique em Add file > Create new file. No campo do nome digite exatamente:
-       .github/workflows/build.yml
-   (ao digitar a barra "/" o GitHub cria as pastas sozinho)
-4. Abra o arquivo workflow-build.yml aqui, copie TODO o texto, cole no editor do GitHub
-   e clique em "Commit changes".
-5. Aba Actions > Build APK (espere o check verde, 5 a 10 min; se nao iniciar, Run workflow).
-6. Baixe o artefato VRBoxHands-apk no fim da pagina da execucao e instale o app-debug.apk.
-
-OPCAO B - pelo terminal (git)
-   cd VRBoxHands
-   mkdir -p .github/workflows && mv workflow-build.yml .github/workflows/build.yml
-   git init -b main && git add -A && git commit -m "vr hands"
-   git remote add origin https://github.com/SEU_USUARIO/vrhands.git
-   git push -u origin main
-(precisa de um repositorio vazio criado antes e do login/token do GitHub)
+Novidades:
+- Barra de tarefas embaixo: [Apps] [Recentrar] [Fechar todas]
+- Apps abre a janela "Software" com icones de sites (YouTube, Twitch, Steam, Google, Spotify, Netflix, Reddit, Wikipedia)
+- Pince um icone para abrir o site numa janela nova. Pince e arraste dentro da janela = toque/rolagem
+- X vermelho fecha a janela. Barra branca embaixo ou cabecalho = arrastar
+- Janelas ficam fixas no espaco (giroscopio): vire a cabeca e elas saem do campo de visao
