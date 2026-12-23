@@ -1,4 +1,4 @@
-VR HANDS v4
+VR HANDS v4.1
 
 Novidades:
 - Dock/barra de tarefas inferior com ícones e rótulos: Software, Recentralizar e Fechar.
@@ -20,3 +20,23 @@ Instalação:
 Observação:
 O projeto usa WebView do Android. Alguns sites podem limitar reprodução de vídeo,
 login ou recursos por políticas próprias do site/navegador.
+
+Controles Bluetooth (Joy-Con / gamepad Android):
+- Emparelhe os Joy-Con nas configurações Bluetooth do Android antes de abrir o app.
+- O app detecta dispositivos de entrada Android compatíveis quando eles enviam eventos.
+- Joy-Con L/R são separados pelo nome informado pelo Android; outros gamepads usam
+  o mapeamento genérico de direcional analógico.
+- O analógico move o cursor/mão virtual; gatilhos/botões principais fazem o gesto
+  de pinça para selecionar, arrastar e interagir com as janelas.
+- Pressione +/Start (quando o Android mapear como BUTTON_START) para recalibrar
+  o centro dos analógicos.
+- Os controles continuam sendo uma camada de entrada independente do hand tracking
+  da câmera.
+
+Limitação técnica importante:
+Esta versão oferece controle por cursor e pinça, não rastreamento espacial 6DoF.
+O Android normalmente entrega os Joy-Con como dispositivos HID de botões/eixos;
+não expõe de forma padronizada os dados brutos do giroscópio/acelerômetro do Joy-Con
+para este app. Sem acesso a esses dados e sem rastreamento posicional externo, não
+é possível estimar posição 3D real nem manter tracking posicional confiável fora
+do campo da câmera. A calibração atual centraliza os analógicos, não calibra pose 6DoF.
