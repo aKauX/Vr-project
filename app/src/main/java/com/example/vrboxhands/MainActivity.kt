@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.util.Size
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
@@ -34,6 +35,7 @@ import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var vr: VrView
+    private var joyMgr: JoyConManager? = null
     private var landmarker: HandLandmarker? = null
     private val exec = Executors.newSingleThreadExecutor()
 
@@ -58,6 +60,7 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         vr.setOnClickListener { vr.toggleMode() }
         root.addView(vr, FrameLayout.LayoutParams(-1, -1))
         setContentView(root)
+        joyMgr = JoyConManager(this, vr)
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) start()
         else permLauncher.launch(Manifest.permission.CAMERA)
     }
@@ -106,6 +109,17 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         }
     }
 
+    // Botões e analógico dos Joy-Cons passam primeiro pelo gerenciador
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (joyMgr?.handleKey(event) == true) return true
+        return super.dispatchKeyEvent(event)
+    }
+
+    override fun dispatchGenericMotionEvent(ev: MotionEvent): Boolean {
+        if (joyMgr?.handleMotion(ev) == true) return true
+        return super.dispatchGenericMotionEvent(ev)
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean = when (keyCode) {
         KeyEvent.KEYCODE_VOLUME_UP -> { vr.adjust(1); true }
         KeyEvent.KEYCODE_VOLUME_DOWN -> { vr.adjust(-1); true }
@@ -120,11 +134,13 @@ class MainActivity : AppCompatActivity(), SensorEventListener {
         val sm = getSystemService(SENSOR_SERVICE) as SensorManager
         val sen = sm.getDefaultSensor(Sensor.TYPE_GAME_ROTATION_VECTOR) ?: sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)
         sen?.let { sm.registerListener(this, it, SensorManager.SENSOR_DELAY_GAME) }
+        joyMgr?.start()
     }
 
     override fun onPause() {
         super.onPause()
         (getSystemService(SENSOR_SERVICE) as SensorManager).unregisterListener(this)
+        joyMgr?.stop()
     }
 
     override fun onSensorChanged(e: SensorEvent) {

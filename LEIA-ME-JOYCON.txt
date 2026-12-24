@@ -1,0 +1,52 @@
+VR HANDS - SUPORTE A JOY-CON
+============================
+
+Arquivos desta atualização (pasta app/src/main/java/com/example/vrboxhands/):
+  - JoyCon.kt            (NOVO)  estado, calibração e fusão de sensores de um Joy-Con
+  - JoyConManager.kt     (NOVO)  detecta Joy-Cons, liga sensores, repassa botões/analógico
+  - VrView.kt            (ALTERADO) ponteiro dos controles, dock com "Joy-Con", HUD
+  - MainActivity.kt      (ALTERADO) encaminha botões/analógico e liga o gerenciador
+Nenhuma mudança em AndroidManifest.xml, gradle ou scripts. Não há permissão nova.
+
+PAREAR
+------
+1. Segure o botão de sincronização do Joy-Con (pequeno, na lateral) até as luzes piscarem.
+2. Configurações do Android > Bluetooth > parear "Joy-Con (L)" e/ou "Joy-Con (R)".
+3. Abra o VR Hands. O texto no alto da tela mostra o estado de cada controle.
+
+CALIBRAÇÃO (automática na primeira vez; repita com HOME ou o ícone Joy-Con do dock)
+-----------------------------------------------------------------------------------
+Passo 1/2: aponte o Joy-Con para o TETO e fique parado (cerca de 1 s).
+Passo 2/2: olhe para a frente, aponte o Joy-Con para a frente na altura da mão e fique parado.
+Segure o controle do jeito que vai usar: a calibração se adapta a qualquer posição de pegada,
+mede o desvio do giroscópio e checa o sentido dos eixos sozinha.
+O giroscópio não tem bússola, então o apontamento horizontal (yaw) pode derivar devagar.
+Quando isso acontecer, aponte para a frente e aperte "-" (recentraliza só os controles)
+ou use "Recent." no dock (recentraliza janelas e controles).
+
+BOTÕES
+------
+  Gatilhos (ZR/ZL/R/L) e A ..... selecionar, pinçar, arrastar janela (segure e mova)
+  Analógico .................... rolar a página sob o ponteiro
+  B ............................ voltar        X / Y ... zoom + / -
+  Clique do analógico .......... alterna PC / Cel
+  + ............................ abrir/trazer o Software
+  - ............................ recentralizar os controles
+  HOME ......................... calibrar o Joy-Con
+(O mapeamento fica em JoyConManager.handleKey; se o seu aparelho mapear algum botão
+diferente, é só trocar o KEYCODE ali.)
+
+COMO FUNCIONA / LIMITES
+-----------------------
+- Botões e analógico funcionam em qualquer Android que enxergue o Joy-Con como gamepad.
+- O movimento (giroscópio/acelerômetro) depende de o Android do aparelho expor o IMU do Joy-Con
+  (API de sensores de dispositivos de entrada, Android 12+, e kernel com driver Nintendo).
+  Se não expuser, o HUD mostra "sem IMU": nesse caso o gatilho do Joy-Con funciona como pinça da mão
+  visível pela câmera. O app não consegue ler o IMU por Bluetooth direto sem root.
+- A orientação é medida (giroscópio + gravidade). A posição é ESTIMADA: modelo de braço
+  (a mão gira em torno do cotovelo) mais um pequeno deslocamento por aceleração que volta ao
+  centro. Isso dá a sensação de mover a mão fora da câmera, mas NÃO é rastreamento de posição
+  verdadeiro como o do Quest (o Joy-Con não tem câmeras nem sensores de posição).
+- Quando um lado tem Joy-Con com movimento ativo, a mão da câmera desse lado vira só visual;
+  o outro lado continua com o toque de pinça pela câmera.
+- Os Joy-Cons vibram levemente ao clicar e ao calibrar, se o Android expuser a vibração deles.
